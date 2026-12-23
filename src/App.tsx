@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { Login } from './components/Login';
 import { Layout } from './components/Layout';
-import { AdminDashboard } from './components/AdminDashboard';
-import { EmployeeDashboard } from './components/EmployeeDashboard';
-import { EmployeeManagement } from './components/EmployeeManagement';
-import { AttendanceView } from './components/AttendanceView';
-import { LeaveManagement } from './components/LeaveManagement';
-import { TaskManagement } from './components/TaskManagement';
+
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((module) => ({ default: module.AdminDashboard }))
+);
+const EmployeeDashboard = lazy(() =>
+  import('./components/EmployeeDashboard').then((module) => ({ default: module.EmployeeDashboard }))
+);
+const EmployeeManagement = lazy(() =>
+  import('./components/EmployeeManagement').then((module) => ({ default: module.EmployeeManagement }))
+);
+const AttendanceView = lazy(() =>
+  import('./components/AttendanceView').then((module) => ({ default: module.AttendanceView }))
+);
+const LeaveManagement = lazy(() =>
+  import('./components/LeaveManagement').then((module) => ({ default: module.LeaveManagement }))
+);
+const TaskManagement = lazy(() =>
+  import('./components/TaskManagement').then((module) => ({ default: module.TaskManagement }))
+);
 
 const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
@@ -69,7 +82,15 @@ const AppContent: React.FC = () => {
 
   return (
     <Layout currentPage={currentPage} onNavigate={setCurrentPage}>
-      {renderPage()}
+      <Suspense
+        fallback={
+          <div className="min-h-48 flex items-center justify-center" role="status" aria-live="polite">
+            Loading page...
+          </div>
+        }
+      >
+        {renderPage()}
+      </Suspense>
     </Layout>
   );
 };
